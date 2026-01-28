@@ -24,7 +24,14 @@ export async function createMCPClient(accessToken = null) {
 
   try {
     // Create transport with optional authentication
-    const transportOptions = {};
+    // Must include Accept header for both JSON and SSE per MCP spec
+    const transportOptions = {
+      requestInit: {
+        headers: {
+          'Accept': 'application/json, text/event-stream',
+        }
+      }
+    };
     if (accessToken) {
       transportOptions.authProvider = {
         async tokens() {
