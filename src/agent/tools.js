@@ -189,12 +189,19 @@ export async function createTools(accessToken) {
         handler: (args) => mcpClient.callTool(tool.name, args)
       };
 
+      // Ensure the schema is a valid JSON Schema with type: "object".
+      // MCP tools may omit inputSchema or provide one without an explicit type,
+      // which causes OpenAI to reject the request with:
+      //   "schema must be a JSON Schema of 'type: \"object\"'"
+      const rawSchema = tool.inputSchema || {};
+      const parameters = { ...rawSchema, type: 'object', properties: rawSchema.properties || {} };
+
       return FunctionTool.from(
         wrapToolWithMetadata(mcpTool, capturedToolCalls, false),
         {
           name: tool.name,
           description: tool.description || '',
-          parameters: tool.inputSchema || {}
+          parameters
         }
       );
     });
